@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collegebord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: helder en uitnodigend, voor studenten van 16+; korte woorden.
+   IDEA: het vertrekbord van een station, maar dan voor colleges in het AI Experience Center.
+   PICTURE: het bord zelf, met klapletters die omdraaien, en een grote aftelklok naar het volgende college.
+   COLOUR and TYPE: Nacht-huisstijl: navy, verloop magenta-paars-blauw, wit; Barlow Condensed koppen, Inter tekst, mono klapletters.
+   LAYOUT: kop met live klok, dan "volgende college" met aftelklok, dan het bord met filters, dan één regel om zelf mee te doen. */
+:root{color-scheme:dark;--bg:#0b1026;--panel:#120f2e;--tile:#1c1640;--tile2:#241c52;--line:#3a2f5c;--ink:#f7f5fc;--muted:#b9b3d1;--spark:#f0529f;--paars:#b87cff;--blauw:#7fb2ff;--cyan:#5ccbf5;--rood:#da322f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#3a1a6a 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1036 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 40px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 300px}
+.brand svg{width:52px;height:52px;flex:none}
+h1{font:700 clamp(32px,4.2vw,52px)/1 'Barlow Condensed',Arial Narrow,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.01em;background:linear-gradient(90deg,var(--spark),var(--paars) 55%,var(--blauw));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;margin-top:4px}
+.clock{display:flex;gap:4px;align-items:center}
+.clock .sep{font:600 26px 'JetBrains Mono',monospace;color:var(--muted);padding:0 1px}
+/* klapletters */
+.f{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.45em;margin-right:2px;border-radius:4px;background:linear-gradient(180deg,var(--tile2) 0 49%,#0d0a24 49% 51%,var(--tile) 51% 100%);font:600 1em/1 'JetBrains Mono',ui-monospace,monospace;color:var(--ink);box-shadow:inset 0 1px 0 #ffffff14,0 2px 4px #0006;text-transform:uppercase}
+.f.flip{animation:flip .18s ease-in}
+@keyframes flip{0%{transform:scaleY(1)}50%{transform:scaleY(.15);filter:brightness(1.6)}100%{transform:scaleY(1)}}
+.clock .f{font-size:24px}
+/* volgende college */
+.next{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.card{background:linear-gradient(160deg,#1d1546,#120f2e);border:1px solid var(--line);border-radius:22px;padding:26px 28px;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#b87cff33,transparent 70%)}
+.lbl{font-size:14px;font-weight:600;color:var(--muted)}
+.ntitle{font:700 clamp(28px,3.2vw,44px)/1.05 'Barlow Condensed',Arial Narrow,sans-serif;text-transform:uppercase;margin:10px 0 12px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:16px}
+.meta b{color:var(--ink);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.count{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.cd{display:flex;gap:10px;flex-wrap:nowrap}
+.unit{display:flex;flex-direction:column;align-items:center;gap:8px}
+.unit .digits{display:flex;font-size:clamp(22px,2.7vw,40px)}
+.unit>span{font-size:13px;color:var(--muted);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:10px;font:700 clamp(26px,3vw,38px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#3dd17f}
+.live i{width:14px;height:14px;border-radius:50%;background:#3dd17f;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+/* bord */
+.board{margin-top:28px;background:#0a0c22;border:1px solid var(--line);border-radius:22px;padding:18px 18px 8px;box-shadow:0 20px 60px #0008}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 8px 14px}
+.bhead h2{margin:0;font:700 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:600 14px Inter,sans-serif;color:var(--muted);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.filters button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blauw);outline-offset:2px}
+.cols,.row{display:grid;grid-template-columns:11em 6.4em minmax(0,1fr) 11em;gap:14px;align-items:center;padding:12px 8px}
+.cols{font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding-block:8px}
+.row{border-bottom:1px solid #2a2350;font-size:clamp(14px,1.35vw,18px)}
+.row:last-child{border-bottom:0}
+.cell{white-space:nowrap;overflow:hidden}
+.ttl .who{font-size:14px;color:var(--muted);margin-top:6px;white-space:normal;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.st .f{color:#ffd85c}
+.row.now .st .f{color:#3dd17f}
+.empty{padding:30px 8px;color:var(--muted)}
+footer{margin-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:15px}
+footer b{color:var(--ink)}
+.note{font-size:13px}
+@media(max-width:860px){.next{grid-template-columns:1fr}.cols{display:none}.row{grid-template-columns:1fr auto;grid-template-areas:"d s" "t t";row-gap:10px}.dt{grid-area:d}.tm{display:none}.ttl{grid-area:t}.st{grid-area:s}.tmt{display:inline;color:var(--ink);font-weight:600}}
+@media(max-width:600px){.row{font-size:13px}.clock .f{font-size:18px}}
+.tmt{display:none}
+@media(prefers-reduced-motion:reduce){.f.flip,.live i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-label="AI-chip">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#f0529f"/><stop offset=".55" stop-color="#b87cff"/><stop offset="1" stop-color="#7fb2ff"/></linearGradient></defs>
+      <g stroke="url(#g)" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/>
+        <rect x="16" y="16" width="32" height="32" rx="7" fill="#120f2e"/>
+      </g>
+      <text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="#f7f5fc">AI</text>
+    </svg>
+    <div>
+      <h1>Collegebord</h1>
+      <div class="sub">Collegezaal · AI-Plein · Nova College</div>
+    </div>
+  </div>
+  <div class="clock" id="clock" aria-label="Huidige tijd"></div>
+</header>
+
+<section class="next" aria-live="polite">
+  <div class="card" id="nextCard"></div>
+  <div class="card count" id="countCard"></div>
+</section>
+
+<section class="board">
+  <div class="bhead">
+    <h2>Binnenkort</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter op soort"></div>
+  </div>
+  <div class="cols"><span>Dag</span><span>Tijd</span><span>College</span><span>Over</span></div>
+  <div id="rows"></div>
+</section>
+
+<footer>
+  <span>Wil je zelf iets laten zien? <b>Meld je aan bij de tab Spreekuur.</b></span>
+  <span class="note">Voorbeeldrooster: de Pedel vult de echte colleges in.</span>
+</footer>
+</div>
+
+<script>
+{
+/* ===== ROOSTER =====
+   De Pedel past alleen deze lijst aan.
+   soort: "gast", "werk", "spreek" of "student"
+   elkeWeek: true = komt elke week terug op dezelfde dag en tijd (vanaf 'datum') */
+const COLLEGES = [
+  {soort:"spreek",  titel:"AI-spreekuur",                 wie:"Jochem en het plein-team", waar:"AI Experience Center",   voor:"Iedereen",      datum:"2026-12-08", van:"12:30", tot:"13:00", elkeWeek:true},
+  {soort:"werk",    titel:"Eerste stappen in Higgsfield",  wie:"Jochem Blom",              waar:"Studio Zijlweg",         voor:"Media jaar 1",  datum:"2026-12-10", van:"13:00", tot:"14:30"},
+  {soort:"gast",    titel:"AI in de reclamewereld",        wie:"Gastspreker uit het werkveld", waar:"Collegezaal Zijlweg", voor:"Iedereen",     datum:"2026-12-17", van:"14:00", tot:"15:00"},
+  {soort:"student", titel:"Mijn eerste AI-campagne",       wie:"Studenten Media jaar 1",   waar:"AI Experience Center",   voor:"Iedereen",      datum:"2027-01-14", van:"12:30", tot:"13:00"},
+  {soort:"werk",    titel:"Figma Weave voor beginners",    wie:"Het plein-team",           waar:"Studio Zijlweg",         voor:"Media en IVS",  datum:"2027-01-21", van:"13:00", tot:"14:30"}
+];
+
+const SOORT = {
+  gast:{naam:"Gastcollege",kleur:"var(--spark)"},
+  werk:{naam:"Werkcollege",kleur:"var(--paars)"},
+  spreek:{naam:"Spreekuur",kleur:"var(--blauw)"},
+  student:{naam:"College van de student",kleur:"var(--cyan)"}
+};
+const DAG=["ZO","MA","DI","WO","DO","VR","ZA"], MAAND=["JAN","FEB","MRT","APR","MEI","JUN","JUL","AUG","SEP","OKT","NOV","DEC"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let filter = "alles";
+
+function at(dateStr, hm){const [y,m,d]=dateStr.split("-").map(Number);const [h,mi]=hm.split(":").map(Number);return new Date(y,m-1,d,h,mi)}
+function events(){
+  const now=new Date(), out=[];
+  for(const c of COLLEGES){
+    let s=at(c.datum,c.van), e=at(c.datum,c.tot);
+    const reps = c.elkeWeek ? 10 : 1;
+    for(let i=0;i<reps;i++){
+      if(e>now) out.push({...c,start:new Date(s),end:new Date(e)});
+      s.setDate(s.getDate()+7); e.setDate(e.getDate()+7);
+    }
+  }
+  return out.sort((a,b)=>a.start-b.start);
+}
+function dayLabel(d){return `${DAG[d.getDay()]} ${String(d.getDate()).padStart(2,"0")} ${MAAND[d.getMonth()]}`}
+function hm(d){return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function status(ev,now){
+  if(ev.start<=now && now<ev.end) return "NU BEZIG";
+  const a=new Date(now.getFullYear(),now.getMonth(),now.getDate()), b=new Date(ev.start.getFullYear(),ev.start.getMonth(),ev.start.getDate());
+  const days=Math.round((b-a)/864e5);
+  if(days===0) return "VANDAAG"; if(days===1) return "MORGEN"; if(days<7) return `${days} DAGEN`;
+  const w=Math.round(days/7); return w===1?"1 WEEK":`${w} WEKEN`;
+}
+/* klapletters: elke letter een eigen tegel */
+function flaps(text,len){const t=(text.length>len?text.slice(0,len-1)+"…":text).padEnd(len," ");return [...t].map(ch=>`<span class="f" data-c="${esc(ch)}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}
+function shuffle(root){
+  if(reduce) return;
+  root.querySelectorAll(".f").forEach((el,i)=>{
+    const target=el.dataset.c; if(target===" ") return;
+    let n=4+Math.floor(Math.random()*6)+Math.floor(i/6);
+    const tick=()=>{ if(n--<=0){el.textContent=target;el.classList.remove("flip");void el.offsetWidth;el.classList.add("flip");return}
+      el.textContent=CH[Math.floor(Math.random()*CH.length)]; setTimeout(tick,45) };
+    setTimeout(tick,i*8);
+  });
+}
+function setFlap(el,ch){ if(el.dataset.c===ch) return; el.dataset.c=ch; el.textContent=ch; if(!reduce){el.classList.remove("flip");void el.offsetWidth;el.classList.add("flip")} }
+
+/* klok */
+const clock=document.getElementById("clock");
+clock.innerHTML=[0,1,"s",3,4,"s",6,7].map(x=>x==="s"?'<span class="sep">:</span>':'<span class="f" data-c="0">0</span>').join("");
+const cf=[...clock.querySelectorAll(".f")];
+function tickClock(){const d=new Date();const s=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,"0")).join("");[...s].forEach((c,i)=>setFlap(cf[i],c))}
+
+/* filters */
+const fl=document.getElementById("filters");
+fl.innerHTML=[["alles","Alles"],...Object.entries(SOORT).map(([k,v])=>[k,v.naam])].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===filter}">${esc(n)}</button>`).join("");
+fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.k;fl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderBoard()});
+
+function tagHtml(s){const v=SOORT[s];return `<span class="tag" style="color:${v.kleur}"><i></i>${esc(v.naam)}</span>`}
+
+function renderBoard(){
+  const now=new Date();
+  const list=events().filter(e=>filter==="alles"||e.soort===filter).slice(0,8);
+  const rows=document.getElementById("rows");
+  rows.innerHTML = list.length ? list.map(ev=>`
+    <div class="row${status(ev,now)==="NU BEZIG"?" now":""}">
+      <div class="cell dt">${flaps(dayLabel(ev.start),9)}</div>
+      <div class="cell tm">${flaps(hm(ev.start),5)}</div>
+      <div class="ttl"><div class="cell">${flaps(ev.titel,30)}</div>
+        <div class="who">${tagHtml(ev.soort)}<span class="tmt">${hm(ev.start)}–${hm(ev.end)}</span><span>${esc(ev.wie)}</span><span>· ${esc(ev.waar)}</span><span>· ${esc(ev.voor)}</span></div></div>
+      <div class="cell st">${flaps(status(ev,now),9)}</div>
+    </div>`).join("") : `<div class="empty">Hier staat nog niets gepland. Kijk later nog eens.</div>`;
+  shuffle(rows);
+}
+
+let nextKey="";
+function renderNext(){
+  const now=new Date(), ev=events()[0];
+  const nc=document.getElementById("nextCard"), cc=document.getElementById("countCard");
+  if(!ev){nc.innerHTML='<div class="lbl">Volgende college</div><div class="ntitle">Nog niets gepland</div>';cc.innerHTML="";return}
+  const key=ev.titel+ev.start;
+  if(key!==nextKey){
+    nextKey=key;
+    nc.innerHTML=`<div class="lbl">Volgende college</div>
+      <div class="ntitle">${esc(ev.titel)}</div>
+      <div class="meta">${tagHtml(ev.soort)}<span><b>${esc(dayLabel(ev.start).toLowerCase())}</b> · ${hm(ev.start)}–${hm(ev.end)}</span><span>${esc(ev.wie)}</span><span>${esc(ev.waar)}</span><span>Voor: ${esc(ev.voor)}</span></div>`;
+    cc.innerHTML="";
+  }
+  if(ev.start<=now){cc.innerHTML='<div class="lbl">Status</div><div class="live"><i></i>Nu bezig</div><div class="lbl">Loop gerust binnen.</div>';return}
+  if(!cc.querySelector(".cd")){
+    cc.innerHTML=`<div class="lbl">Begint over</div><div class="cd">${["dagen","uur","min","sec"].map(u=>`<div class="unit"><div class="digits">${flaps("00",2)}</div><span>${u}</span></div>`).join("")}</div>`;
+  }
+  let s=Math.max(0,Math.floor((ev.start-now)/1000));
+  const vals=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(Math.min(v,99)).padStart(2,"0"));
+  cc.querySelectorAll(".digits").forEach((d,i)=>[...d.querySelectorAll(".f")].forEach((f,j)=>setFlap(f,vals[i][j])));
+}
+
+renderBoard(); renderNext(); tickClock();
+let lastMin=new Date().getMinutes();
+setInterval(()=>{tickClock();renderNext();const m=new Date().getMinutes();if(m!==lastMin){lastMin=m;renderBoard()}},1000);
+}
+</script>
+</body>
+</html>
